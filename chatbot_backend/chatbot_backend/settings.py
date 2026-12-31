@@ -46,7 +46,7 @@ if not DEBUG:
 
     STATIC_ROOT = "/app/static"
 
-ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "nebiralbot.ir,localhost,127.0.0.1").split(",")
 
 
 # Application definition
@@ -75,10 +75,12 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 CORS_ALLOWED_ORIGINS = [
+    "https://nebiralbot.ir",
     "http://localhost:3000",
 ]
 
 CSRF_TRUSTED_ORIGINS = [
+    "https://nebiralbot.ir",
     "http://localhost:3000",
 ]
 

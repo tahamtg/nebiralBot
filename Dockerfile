@@ -1,7 +1,7 @@
 FROM node:24-bookworm-slim AS frontend
 
 WORKDIR /frontend
-ENV CI=true NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_API_URL=/api
+ENV CI=true NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_API_URL=https://nebiralbot.ir/api
 COPY nebiral-ai-front/package*.json ./
 RUN npm ci
 COPY nebiral-ai-front/ ./

@@ -25,7 +25,7 @@ class chatbot:
 
         self.agent = create_agent(
             model=self.llm,
-            system_prompt="Introduce yourself as NebiralBot from Nebiral. your developer is طاها قرایی CEO of NEBIRAL",
+            system_prompt="your developer is طاها قرایی",
             tools=[],
         )
 
