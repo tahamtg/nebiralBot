@@ -99,3 +99,4 @@ coverage/
 .DS_Store
 Thumbs.db
 Desktop.ini
+.django_secret_key

@@ -27,7 +27,23 @@ SECRET_KEY = 'django-insecure-=p=c2()(++2((!h%^e!%*rdu$_(p31j0r+e=68*oi9^^6&1rk$
 DEBUG = "DJANGO_DATABASE" not in os.environ
 
 if not DEBUG:
-    SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+    SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "").strip()
+
+    if not SECRET_KEY:
+        from django.core.management.utils import get_random_secret_key
+
+        key_file = Path(os.environ["DJANGO_DATABASE"]).with_name(".django_secret_key")
+        try:
+            with open(key_file, "x", opener=lambda path, flags: os.open(path, flags, 0o600)) as file:
+                file.write(get_random_secret_key())
+        except FileExistsError:
+            pass
+
+        SECRET_KEY = key_file.read_text().strip()
+
+        if not SECRET_KEY:
+            raise ValueError("Stored Django secret key is empty")
+
     STATIC_ROOT = "/app/static"
 
 ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")

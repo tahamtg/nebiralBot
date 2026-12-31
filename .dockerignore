@@ -10,3 +10,4 @@
 **/.next
 **/*.tsbuildinfo
 **/*.log
+**/.django_secret_key

@@ -10,7 +10,7 @@ RUN npm run build
 FROM python:3.14-slim-bookworm
 
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 NEXT_TELEMETRY_DISABLED=1 DJANGO_DATABASE=/data/db.sqlite3
-RUN apt-get update && apt-get install -y --no-install-recommends nginx libstdc++6 libatomic1 tini && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends nginx supervisor libstdc++6 libatomic1 && rm -rf /var/lib/apt/lists/*
 COPY --from=frontend /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app/backend
 COPY chatbot_backend/requirements.txt ./
@@ -20,10 +20,10 @@ COPY --from=frontend --chown=www-data:www-data /frontend/.next/standalone/ /app/
 COPY --from=frontend /frontend/.next/static/ /app/frontend/.next/static/
 COPY --from=frontend /frontend/public/ /app/frontend/public/
 COPY nginx/nginx.conf /etc/nginx/nginx.conf
-COPY start.sh /app/start.sh
-RUN mkdir -p /data /app/static && chown www-data:www-data /data /app/static && sed -i 's/\r$//' /app/start.sh
-RUN nginx -t && node --version
+COPY supervisord.conf /etc/supervisord.conf
+RUN mkdir -p /data /app/static && chown www-data:www-data /data /app/static
+RUN nginx -t && node --version && supervisord --version
 USER www-data
 VOLUME ["/data"]
 EXPOSE 8080
-ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/bin/bash", "/app/start.sh"]
+CMD ["sh", "-ec", "python manage.py migrate --noinput && python manage.py collectstatic --noinput && exec supervisord -c /etc/supervisord.conf"]
