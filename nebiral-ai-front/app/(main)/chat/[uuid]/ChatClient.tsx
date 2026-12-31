@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { useParams } from "next/navigation";
+import { chatRequest, newChat } from "../../api";
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 
 type Message = {
   role: "user" | "assistant";
@@ -10,10 +11,37 @@ type Message = {
 
 
 export default function ChatClient() {
+  const { uuid } = useParams<{ uuid: string }>();
+  return <Conversation key={uuid || "home"} uuid={uuid} />;
+}
+
+function Conversation({ uuid }: { uuid?: string }) {
+  const router = useRouter();
+  const [ready, setReady] = useState(!uuid);
+  const [error, setError] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
-  const param = useParams<{ uuid: string }>()
+
+  useEffect(() => {
+    if (!uuid) return;
+    let active = true;
+
+    async function getMessages() {
+      try {
+        const response = await chatRequest(`conversations/${uuid}`);
+        const data = await response.json();
+        if (!active) return;
+        setMessages(data);
+        setReady(true);
+      } catch {
+        if (active) setError("گفتگو پیدا نشد یا دریافت پیام‌ها امکان‌پذیر نیست.");
+      }
+    }
+
+    getMessages();
+    return () => { active = false; };
+  }, [uuid]);
 
   async function sendMessage() {
     if (!query.trim() || loading) return;
@@ -34,22 +62,8 @@ export default function ChatClient() {
     ]);
 
     try {
-      const response = await fetch(
-        `http://localhost:8000/chat/res_from_bot/`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            query: currentQuery,
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Request failed");
-      }
+      const id = uuid || await newChat();
+      const response = await chatRequest(`res_from_bot/${id}`, { query: currentQuery });
 
       if (!response.body) {
         throw new Error("Response stream is unavailable");
@@ -94,6 +108,7 @@ export default function ChatClient() {
         });
       }
 
+      if (!uuid && window.location.pathname === "/") router.replace(`/chat/${id}`);
     } catch (error) {
       console.error(error);
 
@@ -110,6 +125,7 @@ export default function ChatClient() {
 
     } finally {
       setLoading(false);
+      window.dispatchEvent(new Event("conversations"));
     }
   }
 
@@ -137,7 +153,9 @@ export default function ChatClient() {
 
       <section className="chatContent">
 
-        {messages.length === 0 ? (
+        {!ready ? (
+          <p>{error || "در حال دریافت پیام‌ها..."}</p>
+        ) : messages.length === 0 ? (
 
           <div className="welcome">
             <div className="welcomeIcon">✦</div>
@@ -218,13 +236,13 @@ export default function ChatClient() {
             onKeyDown={handleKeyDown}
             placeholder="پیامت رو اینجا بنویس..."
             rows={1}
-            disabled={loading}
+            disabled={!ready || loading}
           />
 
           <button
             className="sendButton"
             onClick={sendMessage}
-            disabled={!query.trim() || loading}
+            disabled={!ready || !query.trim() || loading}
           >
             ↑
           </button>

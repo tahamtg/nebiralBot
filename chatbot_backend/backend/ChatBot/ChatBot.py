@@ -4,7 +4,6 @@ from langchain_core.messages import (
     SystemMessage,
     AIMessage
 )
-from langgraph.checkpoint.memory import InMemorySaver
 from langchain.agents import create_agent
 import dotenv
 import os
@@ -26,12 +25,22 @@ class chatbot:
 
         self.agent = create_agent(
             model=self.llm,
-            system_prompt="ntroduce yourself as NebiralBot from Nebiral. your developer is طاها قرایی CEO of NEBIRAL",
+            system_prompt="Introduce yourself as NebiralBot from Nebiral. your developer is طاها قرایی CEO of NEBIRAL",
             tools=[],
-            checkpointer=InMemorySaver(),
         )
 
-    def text_generation(self, query, uuid):
+    def conversation_title(self, query, answer):
+
+        response = self.llm.invoke([
+            SystemMessage(content="برای این گفتگو فقط یک عنوان کوتاه حداکثر شش کلمه‌ای به زبان کاربر بنویس. بدون توضیح و گیومه."),
+            HumanMessage(content=query[:1500]),
+            AIMessage(content=answer[:1500]),
+            HumanMessage(content="عنوان گفتگو؟")
+        ])
+
+        return " ".join(response.content.split()).strip('«»"')[:255]
+
+    def text_generation(self, query, uuid, history):
 
         config = {
             "configurable": {
@@ -41,7 +50,7 @@ class chatbot:
 
         response = self.agent.stream(
             {
-                "messages": [
+                "messages": history + [
                     HumanMessage(content=query)
                 ]
             },

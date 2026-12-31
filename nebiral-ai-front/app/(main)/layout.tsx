@@ -1,5 +1,5 @@
 import ChatSidebar from "@/app/(main)/Aside/aside";
-import ChatClient from "./chat/[uuid]/ChatClient";
+import { Suspense } from "react";
 import "./layout.css";
 
 export default function ChatLayout({
@@ -9,11 +9,10 @@ export default function ChatLayout({
 }>) {
   return (
     <div className="chatLayout">
-      <ChatSidebar />
-      
-      <main className="chatMain">
+      <Suspense>
+        <ChatSidebar />
         {children}
-      </main>
+      </Suspense>
     </div>
   );
 }

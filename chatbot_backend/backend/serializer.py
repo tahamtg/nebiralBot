@@ -13,11 +13,9 @@ class UserSerializer(serializers.ModelSerializer):
 class ConversationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Conversation
-        fields = "__all__"
-        read_only_fields = ["created_conversation"]
+        fields = ["thread_id", "title", "updated_at"]
 
 class MessageSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Messages,
-        fields = "__all__",
-        read_only_fields = ["created_at"]
+        model = Messages
+        fields = ["role", "content"]

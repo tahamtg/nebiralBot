@@ -13,7 +13,7 @@ type FormValues = {
 
 type FormErrors = Partial<Record<keyof FormValues, string>>;
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 const initialValues: FormValues = {
   username: "",
@@ -67,6 +67,7 @@ export default function EnterAccount() {
   const registerUser = async (username: string, password: string) => {
     const response = await fetch(`${API_URL}/chat/sign/`, {
       method: "POST",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
       },
@@ -91,8 +92,6 @@ export default function EnterAccount() {
     }
 
     return data;
-
-    router.push("/")
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
