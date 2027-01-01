@@ -23,7 +23,6 @@ COPY nginx/nginx.conf /etc/nginx/nginx.conf
 COPY supervisord.conf /etc/supervisord.conf
 RUN mkdir -p /data /app/static && chown www-data:www-data /data /app/static
 RUN setcap cap_net_bind_service=+ep /usr/sbin/nginx && nginx -t && node --version && supervisord --version
-USER www-data
 VOLUME ["/data"]
 EXPOSE 80
-CMD ["sh", "-ec", "python manage.py migrate --noinput && python manage.py collectstatic --noinput && exec supervisord -c /etc/supervisord.conf"]
+CMD ["python", "/app/backend/container.py"]
